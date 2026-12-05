@@ -6,7 +6,8 @@ version      = "0.1.0"
 
 [[bin]]
 name = "led_pwm"
-path = "./src/bin/main.rs"
+path = "src/bin/led_pwm/main.rs"
+
 
 [dependencies]
 esp-hal = { version = "~1.2.2", features = ["esp32"] }
