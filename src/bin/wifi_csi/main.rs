@@ -97,6 +97,8 @@ fn process_csi(info: WifiCsiInfo<'_>) {
         Ordering::Relaxed,
     );
 }
+
+//put your info in this instead of YOUR_WIFI_NAME and YOUR_WIFI_PASSWORD
 fn configure_wifi(wifi: &mut WifiController<'_>) {
     let config = Config::Station(
         StationConfig::default()
