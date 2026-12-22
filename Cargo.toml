@@ -1,25 +1,51 @@
 [package]
 edition      = "2024"
-name         = "led-fader"
+name         = "led-pwm"
 rust-version = "1.95"
 version      = "0.1.0"
 
 [[bin]]
-name = "led-fader"
+name = "led-pwm"
 path = "./src/bin/main.rs"
 test = false
 doctest = false
 bench = false
 
+[[bin]]
+name = "wifi-csi"
+path = "src/bin/wifi_csi/mainv2.rs"
+test = false
+doctest = false
+bench = false
+
+[features]
+statistics = ["esp-csi-rs/statistics"]
+
 [dependencies]
-esp-hal = { version = "~1.2.2", features = ["esp32"] }
+esp-hal = { version = "~1.2.2", features = ["esp32", "unstable"] }
 
+esp-radio = { version = "=1.0.0-beta.1", features = ["esp32", "wifi", "csi", "unstable"] }
 
+esp-rtos = { version = "0.4", features = ["esp32", "esp-radio", "esp-alloc"] }
+
+# Used directly by the wifi-csi binary; already in the graph via esp-rtos.
+embassy-executor = "0.10"
+embassy-futures  = "0.1"
+embassy-time     = "0.5"
+static_cell      = "2"
+
+esp-backtrace = { version = "0.20", features = ["esp32"] }
+esp-println   = { version = "0.18", features = ["esp32"] }
+
+esp-alloc = "0.11"
 
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32"] }
 
-critical-section = "1.2.0"
+#i have added used this for the v2 as i have decided to mannually make it #
 
+esp-csi-rs = { version = "0.13", features = ["esp32", "println"] }
+
+critical-section = "1.2.0"
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]
