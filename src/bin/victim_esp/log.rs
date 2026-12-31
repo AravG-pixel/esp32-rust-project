@@ -29,6 +29,14 @@ pub fn log_connected(mac: &[u8; 6], aid: u16, ip: Option<[u8; 4]>) {
     );
 }
 
+pub fn log_ip_captured(mac: &[u8; 6], ip: [u8; 4]) {
+    println!(
+        "[capture] attacker ip captured: mac={} ip={}",
+        format_mac(mac),
+        ip_text(Some(ip))
+    );
+}
+
 pub fn log_disconnected(mac: &[u8; 6], aid: u16, reason: DisconnectReason) {
     println!(
         "[capture] client disconnected: mac={} aid={} reason={reason:?}",

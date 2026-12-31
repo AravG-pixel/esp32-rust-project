@@ -10,6 +10,7 @@
 mod ap;
 mod capture;
 mod log;
+mod net;
 
 use embassy_executor::Spawner;
 use esp_hal::clock::CpuClock;
@@ -41,6 +42,14 @@ async fn main(spawner: Spawner) -> ! {
     // The trap: fake "oneplus nord 3" hotspot. WEP -> WPA -> Open fallback.
     let auth = ap::start_honeypot(&mut wifi_controller).expect("failed to start honeypot AP");
     println!("[victim_esp] honeypot live with auth={}", auth.name());
+
+    // IP stack on the AP interface: static 192.168.4.1/24 + our DHCP server,
+    // which logs the MAC -> IP lease for every connecting client.
+    let device = esp_radio::wifi::Interface::access_point();
+    let mac = device.mac_address();
+    let (stack, runner) = net::init_stack(device, mac);
+    spawner.spawn(net::net_task(runner).expect("failed to create net task token"));
+    spawner.spawn(net::dhcp_task(stack).expect("failed to create dhcp task token"));
 
     let controller: &'static WifiController<'static> = WIFI_CONTROLLER.init(wifi_controller);
     spawner.spawn(

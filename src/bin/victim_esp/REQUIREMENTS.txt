@@ -1,0 +1,75 @@
+victim_esp — Cargo requirements
+================================
+Copy this whole victim_esp/ folder to <project>/src/bin/victim_esp/, then add
+the snippets below to the host project's Cargo.toml. Nothing else is needed
+from the original project.
+
+1) Binary entry (add under [[bin]] list):
+
+[[bin]]
+name = "victim-esp"
+path = "src/bin/victim_esp/main.rs"
+test = false
+doctest = false
+bench = false
+
+2) Dependencies (add to [dependencies]):
+
+esp-hal        = { version = "~1.2.2", features = ["esp32", "unstable"] }
+esp-radio      = { version = "=1.0.0-beta.1", features = ["esp32", "wifi", "csi", "unstable"] }
+esp-rtos       = { version = "0.4", features = ["esp32", "esp-radio", "esp-alloc"] }
+esp-backtrace  = { version = "0.20", features = ["esp32"] }
+esp-println    = { version = "0.18", features = ["esp32"] }
+esp-alloc      = "0.11"
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32"] }
+embassy-executor = "0.10"
+embassy-futures  = "0.1"
+embassy-time     = "0.5"
+embassy-net      = { version = "0.7", features = ["proto-ipv4", "medium-ethernet", "udp"] }
+static_cell      = "2"
+critical-section = "1.2.0"
+
+(note: esp-csi-rs / the "statistics" feature are NOT needed by victim-esp;
+they belong to the wifi-csi binary in the original project.)
+
+3) Profiles (already typical for esp32; keep if your project has them):
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+codegen-units = 1
+debug = 2
+lto = 'fat'
+opt-level = 's'
+
+4) Toolchain / target (project root of the host project):
+
+rust-toolchain.toml:
+  [toolchain]
+  channel = "esp"
+
+.cargo/config.toml:
+  [target.xtensa-esp32-none-elf]
+  runner = "espflash flash --monitor --chip esp32"
+
+  [build]
+  target = "xtensa-esp32-none-elf"
+
+  [unstable]
+  build-std = ["core", "alloc"]
+
+5) build.rs at project root must emit the linkall.x linker arg (the standard
+   esp-hal template build.rs does this via
+   println!("cargo:rustc-link-arg=-Tlinkall.x");). Without it the binary
+   will not link/boot correctly.
+
+Build & run (ESP32 board plugged in via USB-UART):
+
+  source ~/export-esp.sh        # espup environment (Xtensa linker)
+  cargo run --bin victim-esp    # flashes + opens serial monitor
+
+The AP broadcasts SSID "oneplus nord 3" (channel 6). WEP is rejected by
+esp-radio in AP mode, so it falls back to WPA (password "12345678"), then
+Open. Connecting clients are logged to serial: MAC/AID from WiFi events,
+and MAC -> IP from the built-in DHCP server (net.rs) on ACK.

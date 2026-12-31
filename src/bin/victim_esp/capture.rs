@@ -1,12 +1,12 @@
 //! Client tracking: record every station that associates with the honeypot.
 //!
-//! IP capture limitation: `esp-radio` (beta) exposes AP station events (MAC +
-//! AID) but no DHCP-lease / netif API, and its `sys` bindings are crate-private.
-//! The ESP-IDF DHCP server on the soft-AP hands out 192.168.4.x leases, but the
-//! lease table cannot be read through this stack — so `ip` stays `None` and the
-//! log says so instead of inventing an address. The MAC + AID are the real,
-//! captured identifiers; passive sniffers (airmon/airodump listeners) that never
-//! associate are inherently invisible to an AP and cannot be logged.
+//! IP capture: this task records MAC + AID from AP station events. The IP
+//! side lives in `net.rs` — our own DHCP server hands out 192.168.4.x leases
+//! and logs `mac -> ip` when it ACKs a request (`log_ip_captured`), since
+//! `esp-radio` exposes no DHCP-lease API. The `ip` field here therefore stays
+//! `None`; see the DHCP log line for the captured address. Passive sniffers
+//! (airmon/airodump listeners) that never associate are inherently invisible
+//! to an AP and cannot be logged.
 
 use embassy_time::{Duration, Timer};
 use esp_radio::wifi::{WifiController, ap::EventInfo};

@@ -5,7 +5,8 @@
 //! no handshake to capture anyway. So we try WEP first (as requested), then
 //! fall back to WPA (WPA1) — the weakest AP auth this stack supports, whose
 //! 4-way handshake is exactly what tools like airodump-ng capture — and
-//! finally to an open AP so the demo never dead-ends.
+//! finally to an open AP so the demo never dead-ends. (WPA/WPA2 mixed mode
+//! was tried and rejected joins with this driver, so WPA1 it is.)
 
 use esp_radio::wifi::{
     AuthenticationMethodConfig, Config, WifiController, WifiError, ap::AccessPointConfig,
